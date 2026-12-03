@@ -2,3 +2,5 @@ vectors/
 __pycache__/
 pqc-uam/
 .ipynb_checkpoints/
+# NIST test vectors (see README for the download command)
+vectors/
