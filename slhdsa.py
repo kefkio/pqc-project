@@ -32,8 +32,14 @@ class Params:
         # name like "SLH-DSA-SHAKE-128s" or "SLH-DSA-SHA2-192f"
         self.name = name
         parts = name.split("-")
-        self.family = parts[2]            # SHAKE or SHA2
-        size = parts[3]                   # 128s ...
+        if len(parts) != 4 or parts[0] != "SLH" or parts[1] != "DSA":
+            raise ValueError("invalid parameter-set name")
+        if parts[2] not in ("SHAKE", "SHA2"):
+            raise ValueError("hash family must be SHAKE or SHA2")
+        size = parts[3]
+        if size not in _BASE:
+            raise ValueError("invalid security level or variant")
+        self.family = parts[2]
         self.n, self.h, self.d, self.hp, self.a, self.k, self.m = _BASE[size]
         self.len1 = (8 * self.n + LG_W - 1) // LG_W       # eq. 5.2 (= 2n)
         self.len2 = 3                                     # eq. 5.3 for all sets
@@ -373,6 +379,8 @@ def fors_pk_from_sig(p, sig_fors, md, pkseed, adrs):      # Algorithm 17
 
 # --- Internal functions (Section 9) ----------------------------------------
 def slh_keygen_internal(p, skseed, skprf, pkseed):        # Algorithm 18
+    if len(skseed) != p.n or len(skprf) != p.n or len(pkseed) != p.n:
+        raise ValueError("key-generation seeds must each be n bytes")
     adrs = _new_adrs()
     _set_layer(adrs, p.d - 1)
     pkroot = xmss_node(p, skseed, 0, p.hp, pkseed, adrs)
@@ -390,6 +398,10 @@ def _split_digest(p, digest):
 
 
 def slh_sign_internal(p, M, sk, addrnd=None):             # Algorithm 19
+    if len(sk) != p.sk_bytes:
+        raise ValueError("secret key has the wrong length")
+    if addrnd is not None and len(addrnd) != p.n:
+        raise ValueError("additional randomness must be n bytes")
     n = p.n
     skseed, skprf, pkseed, pkroot = sk[:n], sk[n:2 * n], sk[2 * n:3 * n], sk[3 * n:4 * n]
     opt_rand = pkseed if addrnd is None else addrnd       # deterministic variant
@@ -477,6 +489,8 @@ def _prehash_msg(M, ctx, ph):
 def hash_slh_sign(p, M, ctx, ph, sk, deterministic=False):   # Algorithm 23
     if len(ctx) > 255:
         raise ValueError("context string too long")
+    if ph not in _PH:
+        raise ValueError("unsupported pre-hash algorithm")
     addrnd = None if deterministic else os.urandom(p.n)
     return slh_sign_internal(p, _prehash_msg(M, ctx, ph), sk, addrnd)
 

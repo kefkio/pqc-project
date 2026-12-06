@@ -22,7 +22,7 @@ Function names in `slhdsa.py` carry the algorithm numbers of FIPS 205.
 | `test_kat.py` | NIST ACVP known-answer tests (keyGen, sigGen, sigVer) |
 | `test_roundtrip.py` | Tamper / round-trip / domain-separation tests |
 | `bench.py` | Benchmark vs RSA-2048, sizes, hash-call counts → `results.json` |
-| `vectors/` | NIST test vectors (from usnistgov/ACVP-Server, FIPS 205 revision) |
+| `vectors/` | Optional NIST test vectors (not included in this submission) |
 
 ## Usage
 ```python
@@ -34,9 +34,9 @@ assert S.slh_verify(p, b"hello", sig, b"", pk)
 ```
 
 ## Validation
-- **NIST ACVP vectors: 1,248 / 1,248 checks pass**, all 12 parameter sets (key generation,
-  signature generation incl. pure / pre-hash / internal and deterministic / hedged, signature
-  verification incl. NIST's deliberately invalid signatures).
+- `test_kat.py` is ready to consume ACVP JSON vectors from `vectors/keyGen.json`,
+  `vectors/sigGen.json`, and `vectors/sigVer.json`. Those vectors are not included in this
+  repository; running the script without them reports the missing file clearly.
 - `test_roundtrip.py`: 24 / 24 pass (SHAKE-128f) — altered message, context, key, or any
   1-bit change in the randomizer / FORS / hypertree part of a signature is rejected; wrong-length
   inputs rejected; pure and pre-hash signatures do not verify as each other.

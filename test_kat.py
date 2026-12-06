@@ -3,6 +3,7 @@
 usage: python3 -I test_kat.py [filter-substring ...]   e.g.  128f   or   SHAKE-128s
 """
 import json
+import os
 import sys
 import time
 
@@ -16,7 +17,12 @@ def want(name):
 
 
 def load(t):
-    with open(f"vectors/{t}.json") as f:
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(base_dir, "vectors", f"{t}.json")
+    if not os.path.exists(path):
+        print(f"ERROR: missing NIST vector file: {path}", file=sys.stderr)
+        sys.exit(1)
+    with open(path) as f:
         return json.load(f)["testGroups"]
 
 

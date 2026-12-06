@@ -8,7 +8,7 @@ import sys
 
 import slhdsa as S
 
-name = sys.argv[1] if len(sys.argv) > 1 else "SLH-DSA-SHAKE-128f"
+name = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].startswith("SLH-DSA-") else "SLH-DSA-SHAKE-128f"
 p = S.Params(name)
 fails = 0
 
