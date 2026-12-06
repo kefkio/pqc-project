@@ -9,8 +9,8 @@ print("STEP 1: make a key pair")
 t = time.time()
 sk, pk = S.slh_keygen(p)
 print(f"  keygen took {time.time() - t:.3f}s")
-print(f"  public key : {len(pk)} bytes   (this is what you share)")
-print(f"  secret key : {len(sk)} bytes   (this never leaves you)")
+print(f"  public key : {len(pk)} bytes   (this is what I share)")
+print(f"  secret key : {len(sk)} bytes   (this never leaves me)")
 
 print("\nSTEP 2: sign a message")
 message = b"I owe Joshua one coffee"
